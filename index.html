@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario de Depresión de Beck (BDI-II)</title>
+    <!-- SDK Oficial de EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #004658;
+            --primary-light: #e6f0f2;
+            --accent-color: #005f73;
+            --text-color: #2b2b2b;
+            --bg-color: #f8fafb;
+            --border-color: #cfdadf;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-top: 8px solid var(--primary-color);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            max-width: 220px;
+            height: auto;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .instructions {
+            background-color: var(--primary-light);
+            padding: 20px;
+            border-radius: 6px;
+            font-size: 14.5px;
+            margin-bottom: 35px;
+            border-left: 4px solid var(--primary-color);
+            text-align: justify;
+        }
+
+        .patient-info {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .patient-info {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+        }
+
+        .form-group input {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .item-block {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .item-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .option-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .option-row:hover {
+            background-color: #fafbfc;
+        }
+
+        .option-row input {
+            margin-top: 4px;
+            margin-right: 12px;
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .option-text {
+            font-size: 14.5px;
+        }
+
+        .section-divider {
+            margin: 40px 0 20px 0;
+            padding-top: 10px;
+            border-top: 3px double var(--primary-color);
+            color: var(--primary-color);
+            font-size: 18px;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 45px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background-color 0.2s;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 35px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            border-top: 6px solid var(--primary-color);
+        }
+
+        .modal-title {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .modal-text {
+            font-size: 15px;
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        .btn-close {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="logo-container">
+            <img src="logo azul sin fondo.png" alt="Logo Irvin Acosta Psicólogo">
+        </div>
+        <h1>Inventario de Depresión de Beck (BDI-II)</h1>
+    </div>
+
+    <div class="instructions">
+        Por favor lea cuidadosamente cada grupo de enunciados, después escoja el que mejor describe la forma en que se ha estado sintiendo durante las <strong>últimas 2 semanas incluyendo el día de hoy</strong>. Seleccione el enunciado que escogió. Por favor no deje ningún grupo en blanco. Si varios enunciados dentro de un grupo le parecen adecuados para su situación, marque el que tenga el número más alto. <strong>Asegúrese de solo marcar un enunciado</strong> principalmente en los grupos 16 (cambios en sus patrones de sueño) y 18 (cambios en el apetito).
+    </div>
+
+    <form id="bdiForm">
+        <!-- Identificación del Paciente -->
+        <div class="patient-info">
+            <div class="form-group">
+                <label for="nombre">Nombre Completo</label>
+                <input type="text" id="nombre" name="nombre" required placeholder="Ej. María López">
+            </div>
+            <div class="form-group">
+                <label for="edad">Edad</label>
+                <input type="number" id="edad" name="edad" required min="1" max="120" placeholder="Ej. 25">
+            </div>
+        </div>
+
+        <!-- Bloque de Reactivos 1 a 21 -->
+        <div id="bdiReactivos"></div>
+
+        <!-- Sección de Preguntas Complementarias -->
+        <div class="section-divider">Preguntas Complementarias</div>
+        <div id="bdiComplementarias"></div>
+
+        <div class="btn-container">
+            <button type="submit" class="btn-submit" id="submitBtn">Enviar Cuestionario</button>
+        </div>
+    </form>
+</div>
+
+<!-- Modal Clínico Seguro -->
+<div class="modal" id="thankYouModal">
+    <div class="modal-content">
+        <h2 class="modal-title">¡Respuestas Enviadas!</h2>
+        <p class="modal-text">Muchas gracias por completar este inventario de manera honesta.</p>
+        <p class="modal-text" style="font-size: 14px; color: #555;">
+            Tus respuestas han sido transmitidas de forma segura a tu especialista para su incorporación al expediente clínico.
+        </p>
+        <button class="btn-close" onclick="closeModal()">Finalizar</button>
+    </div>
+</div>
+
+<script>
+    // Inicialización del servicio EmailJS
+    (function() {
+        emailjs.init({
+          publicKey: "81g6Ac_4uRaHpLeZx",
+        });
+    })();
+
+    // Base de datos oficial estructurada del BDI-II
+    const reactivosClasicos = [
+        { id: 1, titulo: "1. Tristeza", opciones: [{v:0, t:"No me siento triste"}, {v:1, t:"Me siento triste la mayoría del tiempo"}, {v:2, t:"Me siento triste todo el tiempo"}, {v:3, t:"Me siento tan triste o infeliz que no lo puedo soportar"}] },
+        { id: 2, titulo: "2. Pesimismo", opciones: [{v:0, t:"No me siento desalentado sobre mi futuro"}, {v:1, t:"Me siento más desalentado de mi futuro de lo que solía estar"}, {v:2, t:"No espero que las cosas me salgan bien"}, {v:3, t:"Siento que mi futuro no tiene esperanza y que únicamente empeorará"}] },
+        { id: 3, titulo: "3. Errores Pasados", opciones: [{v:0, t:"No me siento como un fracasado"}, {v:1, t:"He fallado más de lo que debería"}, {v:2, t:"Cuando reflexiono en mi pasado, veo demasiados fracasos"}, {v:3, t:"Siento que soy un completo fracaso como persona"}] },
+        { id: 4, titulo: "4. Pérdida de Placer", opciones: [{v:0, t:"Me causan tanto placer las cosas que me gustan como antes lo hacían"}, {v:1, t:"No disfruto tanto de las cosas como antes"}, {v:2, t:"Obtengo muy poco placer de las cosas que antes disfrutaba"}, {v:3, t:"No puedo obtener placer de las cosas que antes disfrutaba"}] },
+        { id: 5, titulo: "5. Sentimientos de culpa", opciones: [{v:0, t:"No me siento particularmente culpable"}, {v:1, t:"Me siento culpable sobre cosas que hice o debí haber hecho"}, {v:2, t:"Me siento culpable la mayor parte del tiempo"}, {v:3, t:"Me siento culpable todo el tiempo"}] },
+        { id: 6, titulo: "6. Sentimiento de castigado", opciones: [{v:0, t:"No siento que me estén castigando"}, {v:1, t:"Siento que puedo estar siendo castigado"}, {v:2, t:"Siento que me van a castigar"}, {v:3, t:"Siento que estoy siendo castigado"}] },
+        { id: 7, titulo: "7. Desagrado con uno mismo", opciones: [{v:0, t:"Me siento igual conmigo mismo que siempre"}, {v:1, t:"He perdido confianza en mí mismo"}, {v:2, t:"Estoy decepcionado de mí mismo"}, {v:3, t:"Me desagrado"}] },
+        { id: 8, titulo: "8. Autocrítica", opciones: [{v:0, t:"No me critico ni me culpo más de lo usual"}, {v:1, t:"Soy más crítico conmigo mismo de lo usual"}, {v:2, t:"Me critico por todos mis errores o faltas"}, {v:3, t:"Me culpo de todo lo malo que pasa"}] },
+        { id: 9, titulo: "9. Pensamientos suicidas y muerte", opciones: [{v:0, t:"No tengo ningún pensamiento sobre suicidarme"}, {v:1, t:"He tenido pensamientos suicidas, pero no los llevaría a cabo"}, {v:2, t:"Quisiera suicidarme"}, {v:3, t:"Si tuviese la oportunidad me suicidaría"}] },
+        { id: 10, titulo: "10. Llorar", opciones: [{v:0, t:"No lloro más de lo usual"}, {v:1, t:"Lloro más de lo que solía"}, {v:2, t:"Lloro por cosas insignificantes"}, {v:3, t:"Me siento como si quisiera llorar pero no puedo"}] },
+        { id: 11, titulo: "11. Agitación", opciones: [{v:0, t:"No me encuentro más agitado de lo usual"}, {v:1, t:"Me siento más agitado de lo usual"}, {v:2, t:"Me siento tan agitado que me es difícil mantenerme quieto"}, {v:3, t:"Me siento tan agitado que tengo que estar moviéndome o haciendo algo"}] },
+        { id: 12, titulo: "12. Pérdida de Interés", opciones: [{v:0, t:"No he perdido el interés en otras personas o actividades"}, {v:1, t:"Estoy menos interesado en otras personas o actividades que antes"}, {v:2, t:"He perdido la mayoría del interés en otras personas o actividades"}, {v:3, t:"Es difícil interesarme en algo"}] },
+        { id: 13, titulo: "13. Indecisión", opciones: [{v:0, t:"Tomo decisiones tan bien como siempre"}, {v:1, t:"Encuentro más difícil tomar decisiones que antes"}, {v:2, t:"Tengo mucha mayor dificultad en tomar decisiones que antes"}, {v:3, t:"Tengo problemas en tomar cualquier decisión"}] },
+        { id: 14, titulo: "14. Sin Valía", opciones: [{v:0, t:"No me siento como una persona sin valía"}, {v:1, t:"No me considero tan útil o con tanta valía como solía hacerlo"}, {v:2, t:"Siento que valgo menos comparado con otras personas"}, {v:3, t:"Me siento completamente devaluado, sin valía alguna como persona"}] },
+        { id: 15, titulo: "15. Pérdida de energía", opciones: [{v:0, t:"Tengo tanta energía como siempre"}, {v:1, t:"Tengo menos energía de lo usual"}, {v:2, t:"No tengo suficiente energía para hacer demasiado"}, {v:3, t:"No tengo suficiente energía para hacer cualquier cosa"}] },
+        { id: 16, titulo: "16. Cambios en patrones de sueño", opciones: [{v:0, t:"No he experimentado ningún cambio en mis patrones de sueño"}, {v:1, t:"Duermo algo más de lo usual"}, {v:1, t:"Duermo algo menos de lo usual"}, {v:2, t:"Duermo mucho más de lo usual"}, {v:2, t:"Duermo mucho menos de lo usual"}, {v:3, t:"Duermo la mayor parte del día"}, {v:3, t:"Me despierto 1-2 horas más temprano de lo usual y ya no puedo volver a dormir"}] },
+        { id: 17, titulo: "17. Irritabilidad", opciones: [{v:0, t:"No me encuentro más irritable de lo usual"}, {v:1, t:"Estoy más irritable de lo usual"}, {v:2, t:"Estoy mucho más irritable de lo usual"}, {v:3, t:"Estoy irritable todo el tiempo"}] },
+        { id: 18, titulo: "18. Cambios en el apetito", opciones: [{v:0, t:"No he tenido cambios en mi apetito"}, {v:1, t:"Mi apetito es algo menos de lo usual"}, {v:1, t:"Mi apetito es algo más de lo usual"}, {v:2, t:"Mi apetito es mucho menos que antes"}, {v:2, t:"Mi apetito es mucho más que antes"}, {v:3, t:"No tengo apetito"}, {v:3, t:"Pienso en comida todo el tiempo"}] },
+        { id: 19, titulo: "19. Dificultad para concentrarse", opciones: [{v:0, t:"Me puedo concentrar tan bien como siempre"}, {v:1, t:"No me puedo concentrar tan bien como antes"}, {v:2, t:"Me es difícil mantener mi atención en algo por mucho tiempo"}, {v:3, t:"No me puedo concentrar en nada"}] },
+        { id: 20, titulo: "20. Cansancio o fatiga", opciones: [{v:0, t:"No me siento más cansado o fatigado de lo normal"}, {v:1, t:"Me he cansado o fatigado más fácilmente de lo usual"}, {v:2, t:"Estoy muy cansado o fatigado como para hacer muchas de las cosas que antes hacía"}, {v:3, t:"Estoy muy cansado o fatigado como para hacer todo lo que hacía antes"}] },
+        { id: 21, titulo: "21. Pérdida de interés en el Sexo", opciones: [{v:0, t:"No he nota cambios recientes en mi interés por el sexo"}, {v:1, t:"Estoy menos interesado en el sexo de lo que solía estar"}, {v:2, t:"Estoy mucho menos interesado en el sexo ahora"}, {v:3, t:"He perdido el interés en el sexo por completo"}] }
+    ];
+
+    const reactivosComplementarios = [
+        { id: 22, titulo: "22. Aproximadamente, ¿hace cuánto tiempo ha tenido este malestar emocional?", opciones: [{v:1, t:"Menos de 2 semanas"}, {v:2, t:"2-3 semanas"}, {v:3, t:"1-2 meses"}, {v:4, t:"3-5 meses"}, {v:5, t:"6-12 meses"}, {v:6, t:"Más de un año"}] },
+        { id: 23, titulo: "23. ¿Se siente peor por las mañanas pero va mejorando mientras avanza el día?", opciones: [{v:1, t:"SÍ"}, {v:2, t:"NO"}] },
+        { id: 24, titulo: "24. ¿Ha notado que a pesar que pasen cosas buenas, estas no le hacen sentir mejor?", opciones: [{v:1, t:"SÍ"}, {v:2, t:"NO"}] }
+    ];
+
+    // Renderizar Bloque Clásico 1-21
+    const containerClasico = document.getElementById('bdiReactivos');
+    reactivosClasicos.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item-block';
+        let optionsHtml = `<p class="item-title">${item.titulo}</p>`;
+        item.opciones.forEach((opt) => {
+            optionsHtml += `
+                <label class="option-row">
+                    <input type="radio" name="bdi_${item.id}" value="${opt.v}" data-text="${opt.t}" required>
+                    <span class="option-text"><strong>${opt.v}.</strong> ${opt.t}</span>
+                </label>
+            `;
+        });
+        div.innerHTML = optionsHtml;
+        containerClasico.appendChild(div);
+    });
+
+    // Renderizar Bloque Complementario 22-24
+    const containerComp = document.getElementById('bdiComplementarias');
+    reactivosComplementarios.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item-block';
+        let optionsHtml = `<p class="item-title">${item.titulo}</p>`;
+        item.opciones.forEach(opt => {
+            optionsHtml += `
+                <label class="option-row">
+                    <input type="radio" name="bdi_${item.id}" value="${opt.v}" data-text="${opt.t}" required>
+                    <span class="option-text">${opt.t}</span>
+                </label>
+            `;
+        });
+        div.innerHTML = optionsHtml;
+        containerComp.appendChild(div);
+    });
+
+    // Procesar Formulario
+    document.getElementById('bdiForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerText = "Transmitiendo...";
+
+        const nombre = document.getElementById('nombre').value;
+        const edad = document.getElementById('edad').value;
+        const fechaHoraStr = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' });
+
+        // Sumar estrictamente del 1 al 21 (incluye el valor de la 9)
+        let puntajeTotal = 0;
+        for (let i = 1; i <= 21; i++) {
+            const elegido = document.querySelector(`input[name="bdi_${i}"]:checked`);
+            if (elegido) {
+                puntajeTotal += parseInt(elegido.value);
+            }
+        }
+
+        // Clasificación clínica oficial
+        let clasificacion = "";
+        if (puntajeTotal <= 13) clasificacion = "Mínima depresión";
+        else if (puntajeTotal <= 19) clasificacion = "Depresión leve";
+        else if (puntajeTotal <= 28) clasificacion = "Depresión moderada";
+        else clasificacion = "Depresión grave";
+
+        // Extraer la respuesta específica al ítem 9
+        const inputP9 = document.querySelector(`input[name="bdi_9"]:checked`);
+        const valorP9 = inputP9 ? inputP9.value : "0";
+        const textoP9 = inputP9 ? inputP9.getAttribute('data-text') : "No respondido";
+
+        // Obtener textos específicos de las preguntas de control 22, 23 y 24
+        const r22 = document.querySelector(`input[name="bdi_22"]:checked`).getAttribute('data-text');
+        const r23 = document.querySelector(`input[name="bdi_23"]:checked`).getAttribute('data-text');
+        const r24 = document.querySelector(`input[name="bdi_24"]:checked`).getAttribute('data-text');
+
+        // Formatear bloque de contenido plano
+        let contenidoReporte = `PUNTUACIÓN TOTAL: ${puntajeTotal} puntos\nDIAGNÓSTICO: ${clasificacion}\n\n`;
+        contenidoReporte += `ALERTA - ITEM 9 (Ideación Suicida):\n[Opción ${valorP9}] ${textoP9}\n\n`;
+        contenidoReporte += `RESPUESTAS COMPLEMENTARIAS:\n`;
+        contenidoReporte += `- Pregunta 22 (Duración): ${r22}\n`;
+        contenidoReporte += `- Pregunta 23 (Peor de mañana): ${r23}\n`;
+        contenidoReporte += `- Pregunta 24 (Cosas buenas): ${r24}`;
+
+        // Lanzar Modal Seguro para el Paciente
+        document.getElementById('thankYouModal').style.display = 'flex';
+
+        // Parámetros destinados a EmailJS
+        const templateParams = {
+            prueba_titulo: "Inventario de Depresión de Beck (BDI-II)",
+            nombre: nombre,
+            edad: edad,
+            sexo: "No solicitado",
+            fecha_hora: fechaHoraStr,
+            clasificacion: contenidoReporte,
+            grafica_url: ""
+        };
+
+        emailjs.send('service_tf79c79', 'template_rm7du9q', templateParams)
+            .then(function(response) {
+                console.log('Reporte clínico enviado.', response.status, response.text);
+            }, function(error) {
+                console.error('Error al transferir reporte:', error);
+            });
+    });
+
+    function closeModal() {
+        document.getElementById('thankYouModal').style.display = 'none';
+        document.getElementById('bdiForm').reset();
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = false;
+        btn.innerText = "Enviar Cuestionario";
+    }
+</script>
+
+</body>
+</html>
